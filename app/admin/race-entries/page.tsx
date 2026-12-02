@@ -337,6 +337,33 @@ export default function RaceEntriesPage() {
     });
   }
 
+  // Fetch all horses so existing entries always have a matching dropdown option.
+  async function loadAllHorses() {
+    const pageSize = 500;
+    let offset = 0;
+    const allHorses: HorseOption[] = [];
+
+    while (true) {
+      const result = await supabase
+        .from("horses")
+        .select("id, name, current_price, is_active")
+        .order("name", { ascending: true })
+        .order("id", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+
+      if (result.error) {
+        return { data: null as HorseOption[] | null, error: result.error };
+      }
+
+      const page = (result.data ?? []) as HorseOption[];
+      allHorses.push(...page);
+      if (page.length < pageSize) break;
+      offset += pageSize;
+    }
+
+    return { data: allHorses, error: null };
+  }
+
   async function loadPageData() {
     setLoading(true);
     setErrorMessage("");
@@ -350,10 +377,7 @@ export default function RaceEntriesPage() {
     ] = await Promise.all([
       loadAllRaceEntries(),
 
-      supabase
-        .from("horses")
-        .select("id, name, current_price, is_active")
-        .order("name", { ascending: true }),
+      loadAllHorses(),
 
       supabase
         .from("races")
