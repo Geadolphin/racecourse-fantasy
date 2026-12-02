@@ -205,6 +205,7 @@ export async function POST(request: NextRequest) {
     // Keep this alias explicit so unrelated racecourses cannot be matched accidentally.
     const racecourseAliases: Record<string, string> = {
       ROYALRANDWICK: "RANDWICK",
+      SPORTSBETBALLARAT: "BALLARAT",
 
       ROSEHILLGARDENS: "ROSEHILL",
 
