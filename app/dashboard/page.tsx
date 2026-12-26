@@ -361,6 +361,7 @@ export default function Dashboard() {
   const [currentRoundSalaryCap, setCurrentRoundSalaryCap] =
     useState<number | null>(null);
 
+  const [showHorseSilks, setShowHorseSilks] = useState(false);
   const [showProjectedScores, setShowProjectedScores] = useState(false);
 
   const [showSpecialTeamProjections, setShowSpecialTeamProjections] =
@@ -472,17 +473,20 @@ export default function Dashboard() {
       if (error) {
         console.error("Projected scores setting load error:", error);
         setShowProjectedScores(false);
+        setShowHorseSilks(false);
         return;
       }
 
       const settings =
         data && typeof data === "object"
           ? (data as {
+              show_horse_silks?: boolean;
               show_projected_scores?: boolean;
               show_special_team_projections?: boolean;
             })
           : null;
 
+      setShowHorseSilks(settings?.show_horse_silks === true);
       setShowProjectedScores(
         settings?.show_projected_scores === true
       );
@@ -2439,22 +2443,24 @@ export default function Dashboard() {
                         href={`/horses/${winner.horse_id}`}
                         className="block transition hover:bg-cyan-50/40"
                       >
-                        <div className="flex h-28 items-center justify-center bg-slate-50 p-3 sm:h-24">
-                          {winner.silks_url ? (
-                            <img
-                              src={winner.silks_url}
-                              alt={`${winner.horse_name} silks`}
-                              width={88}
-                              height={88}
-                              decoding="async"
-                              className="h-[88px] w-[88px] object-contain"
-                            />
-                          ) : (
-                            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-200 text-2xl font-black text-slate-400">
-                              ?
-                            </div>
-                          )}
-                        </div>
+                        {showHorseSilks && (
+                          <div className="flex h-28 items-center justify-center bg-slate-50 p-3 sm:h-24">
+                            {showHorseSilks && winner.silks_url ? (
+                              <img
+                                src={winner.silks_url}
+                                alt={`${winner.horse_name} silks`}
+                                width={88}
+                                height={88}
+                                decoding="async"
+                                className="h-[88px] w-[88px] object-contain"
+                              />
+                            ) : (
+                              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-200 text-2xl font-black text-slate-400">
+                                ?
+                              </div>
+                            )}
+                          </div>
+                        )}
                         <div className="border-t border-slate-100 px-2 py-2 text-center">
                           <p className="truncate text-sm font-black text-slate-900 sm:text-xs" title={winner.horse_name ?? undefined}>
                             {winner.horse_name}
@@ -2730,20 +2736,21 @@ export default function Dashboard() {
                         href={`/horses/${selection.horse_id}`}
                         className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-cyan-300 hover:bg-cyan-50/50"
                       >
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center">
-                          {selection.silks_url ? (
-                            <img
-                              src={selection.silks_url}
-                              alt={`${selection.horse_name} silks`}
-                              className="h-full w-full object-contain"
-                            />
-                          ) : (
-                            <span className="text-xl font-black text-slate-300">
-                              ?
-                            </span>
-                          )}
-                        </div>
-
+                        {showHorseSilks && (
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center">
+                            {showHorseSilks && selection.silks_url ? (
+                              <img
+                                src={selection.silks_url}
+                                alt={`${selection.horse_name} silks`}
+                                className="h-full w-full object-contain"
+                              />
+                            ) : (
+                              <span className="text-xl font-black text-slate-300">
+                                ?
+                              </span>
+                            )}
+                          </div>
+                        )}
                         <div className="min-w-0 flex-1">
                           <div className="flex min-w-0 items-center gap-2">
                             <p className="truncate font-black text-slate-950">
